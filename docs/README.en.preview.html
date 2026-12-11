@@ -29,7 +29,7 @@
   <a href="docs/README.en.preview.html#usage">Usage</a> · <a href="docs/README.en.preview.html#verified-scope">Verified scope</a>
 </p>
 <p>After installation, give Claude Code or Codex a topic and a format. The example below uses the Claude Code plugin installation. The prefix depends on how you install, so check the <a href="docs/README.en.preview.html#invocation-names">invocation names</a>.</p>
-<pre><code class="language-text">/kar-plain:kar-plain diagram: Explain how this skill works.
+<pre><code>/kar-plain:kar-plain diagram: Explain how this skill works.
 </code></pre>
 <h2 id="examples">Examples</h2>
 <p>We used this skill to explain the skill itself in four formats. The examples below are in English. Separate <a href="README.md#%EC%98%88%EC%8B%9C">Korean examples</a> are also available.</p>
@@ -75,39 +75,39 @@
   <a href="outputs/en/diagram.svg"><img src="outputs/en/diagram.svg" alt="Explicit invocation leads through language selection, four format choices and verification to a completed artifact or a labeled partial result" width="760"></a>
 </p>
 <h3 id="try-the-web-example">Try the web example</h3>
-<p><a href="outputs/en/index.html"><img src="assets/web-preview.en.jpg" alt="English web page with purpose buttons, an output language selector, a topic field and a Codex invocation" /></a></p>
+<p><a href="outputs/en/index.html"><img src="assets/web-preview.en.jpg" alt="English web page with purpose buttons, an output language selector, a topic field and a Codex invocation"></a></p>
 <p>Download <code>index.html</code> and open it in a browser. Changing the purpose, output language, or topic updates the suggested format and command. This example demonstrates format selection. Paste the displayed command into Codex to generate an explanation. In Claude Code, change the prefix as shown in the <a href="docs/README.en.preview.html#invocation-names">invocation names</a>. The diagram and video are embedded in the HTML file.</p>
 <h3 id="watch-the-video">Watch the video</h3>
-<p><a href="outputs/en/kar-plain.mp4"><img src="assets/video-preview.en.gif" alt="Animated excerpt from the 60-second video showing branches into prose, diagram, web and video" /></a></p>
+<p><a href="outputs/en/kar-plain.mp4"><img src="assets/video-preview.en.gif" alt="Animated excerpt from the 60-second video showing branches into prose, diagram, web and video"></a></p>
 <p>The image shows an 18-second excerpt. Download and play the <a href="outputs/en/kar-plain.mp4">full 60-second MP4</a>. The video is 1280×720 at 24fps, with English captions burned into the frames. It has no voice narration.</p>
 <h2 id="installation">Installation</h2>
 <p>The skill runs in both Claude Code and Codex. We recommend the plugin for Claude Code and manual installation for Codex.</p>
 <h3 id="claude-code">Claude Code</h3>
 <p>Run these commands inside a Claude Code session. They are the same on every operating system.</p>
-<pre><code class="language-text">/plugin marketplace add Burntgogi/kar-plain
+<pre><code>/plugin marketplace add Burntgogi/kar-plain
 /plugin install kar-plain@kar-plain
 </code></pre>
 <p>Get new versions from the <code>/plugin</code> menu or with <code>claude plugin update kar-plain@kar-plain</code> in a terminal. Restart Claude Code to apply them.</p>
 <h3 id="codex">Codex</h3>
 <p>For Codex, we recommend <a href="docs/README.en.preview.html#manual-installation">manual installation</a>, which keeps <code>$kar-plain</code>. Codex documents support for Claude-format marketplaces, but we have not yet tested the plugin installation below in Codex.</p>
-<pre><code class="language-bash">codex plugin marketplace add Burntgogi/kar-plain --ref main
+<pre><code>codex plugin marketplace add Burntgogi/kar-plain --ref main
 codex plugin add kar-plain@kar-plain
 </code></pre>
 <h3 id="manual-installation">Manual installation</h3>
 <p>Copy the <code>plugins/kar-plain/skills/kar-plain</code> folder into your personal skills directory. Install the two files shown below. Keep the README, banner and example artifacts outside the installed skill folder.</p>
-<pre><code class="language-text">kar-plain/
+<pre><code>kar-plain/
 ├── SKILL.md
 └── agents/openai.yaml
 </code></pre>
 <p>macOS and Linux:</p>
-<pre><code class="language-bash">git clone https://github.com/Burntgogi/kar-plain.git
+<pre><code>git clone https://github.com/Burntgogi/kar-plain.git
 mkdir -p ~/.claude/skills
 cp -R kar-plain/plugins/kar-plain/skills/kar-plain ~/.claude/skills/
 </code></pre>
 <p>Windows PowerShell:</p>
-<pre><code class="language-powershell">git clone https://github.com/Burntgogi/kar-plain.git
-New-Item -ItemType Directory -Force &quot;$env:USERPROFILE\.claude\skills&quot; | Out-Null
-Copy-Item -Recurse kar-plain\plugins\kar-plain\skills\kar-plain &quot;$env:USERPROFILE\.claude\skills\&quot;
+<pre><code>git clone https://github.com/Burntgogi/kar-plain.git
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item -Recurse kar-plain\plugins\kar-plain\skills\kar-plain "$env:USERPROFILE\.claude\skills\"
 </code></pre>
 <p>These commands install the skill for Claude Code. For Codex, replace <code>.claude/skills</code> or <code>.claude\skills</code> with <code>.agents/skills</code> or <code>.agents\skills</code>. If your client provides a different personal skills directory, use that location. Restart the client if the new skill does not appear.</p>
 <h3 id="invocation-names">Invocation names</h3>
@@ -166,7 +166,7 @@ Copy-Item -Recurse kar-plain\plugins\kar-plain\skills\kar-plain &quot;$env:USERP
 </tbody>
 </table>
 <p>Without a mode, the skill chooses one format suited to the request. Ask for multiple formats when you need them. Output language follows an explicit choice, then a known user language preference, then the current request. Quoted source language does not decide it. You can request Korean output in English. Ask for voice narration when you need it.</p>
-<pre><code class="language-text">$kar-plain diagram: Explain this process in Korean.
+<pre><code>$kar-plain diagram: Explain this process in Korean.
 </code></pre>
 <h2 id="how-it-works">How it works</h2>
 <p>The core instruction body contains 308 English words. In both hosts, selecting the skill reads the full <code>SKILL.md</code> body and applies the requested format. The explicit-invocation policy is recorded in two host settings: <code>allow_implicit_invocation: false</code> for Codex and <code>disable-model-invocation: true</code> for Claude Code. <a href="https://learn.chatgpt.com/docs/build-skills">Official Codex guide</a> · <a href="https://code.claude.com/docs/en/skills">Official Claude Code guide</a>.</p>

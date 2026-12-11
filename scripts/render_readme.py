@@ -8,9 +8,28 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from markdown_it import MarkdownIt
+from nh3 import Cleaner
 
 ROOT = Path(__file__).resolve().parents[1]
 PARSER = MarkdownIt("commonmark", {"html": True}).enable("table")
+TABLE_ALIGNMENTS = {"style": {"text-align:left", "text-align:center", "text-align:right"}}
+SANITIZER = Cleaner(
+    tags={
+        "a", "blockquote", "br", "code", "em", "h1", "h2", "h3", "h4", "h5", "h6",
+        "hr", "img", "li", "ol", "p", "pre", "strong", "table", "tbody", "td",
+        "th", "thead", "tr", "ul",
+    },
+    attributes={"a": {"href", "title"}, "img": {"alt", "src", "title", "width"}, "ol": {"start"}},
+    tag_attribute_values={
+        "h1": {"align": {"center"}},
+        "p": {"align": {"center"}},
+        "td": TABLE_ALIGNMENTS,
+        "th": TABLE_ALIGNMENTS,
+    },
+    clean_content_tags={"iframe", "script", "style"},
+    url_schemes={"http", "https", "mailto"},
+    link_rel=None,
+)
 PREVIEWS = {"README.md": "docs/README.preview.html", "README.en.md": "docs/README.en.preview.html"}
 SKILL_DIR = ROOT / "plugins/kar-plain/skills/kar-plain"
 
@@ -57,6 +76,9 @@ def with_anchors(html):
         return f'<{tag}{attrs} id="{name}">{text}</{tag}>'
     return re.sub(r"<(h[1-6])([^>]*)>(.*?)</\1>", heading, html, flags=re.S)
 
+def render_markdown(markdown):
+    return with_anchors(SANITIZER.clean(PARSER.render(markdown)))
+
 STYLE = """
 *{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:#fff;color:#1f2328;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;overflow-wrap:break-word}
 .preview-note{max-width:980px;margin:24px auto 0;padding:10px 20px;background:#f6f8fa;border:1px solid #d1d9e0;border-radius:6px;color:#59636e;font-size:13px}
@@ -65,47 +87,52 @@ STYLE = """
 @media(max-width:600px){.preview-note{margin:12px 12px 0;padding:8px 12px}.markdown-body{margin:8px 12px 24px;padding:16px}h1{font-size:1.65em}h2{font-size:1.35em}}
 """
 
-results = []
-for name, preview in PREVIEWS.items():
-    source = ROOT / name
-    rendered = with_anchors(PARSER.render(source.read_text(encoding="utf-8")))
-    links = Links()
-    links.feed(rendered)
-    local_count = 0
-    for target in links.targets:
-        parts = urlsplit(target)
-        if parts.scheme or parts.netloc:
-            continue
-        if parts.path:
-            path = (ROOT / unquote(parts.path)).resolve()
-            assert path.is_relative_to(ROOT), f"Link outside repository: {target}"
-            assert path.exists(), f"Missing repository link: {target}"
-            assert exact_case(Path(os.path.normpath(ROOT / unquote(parts.path)))), f"Link case differs from file: {target}"
-            local_count += 1
-        elif parts.fragment:
-            assert unquote(parts.fragment) in links.anchors, f"Missing anchor: {target}"
-    for readme_name, preview_name in PREVIEWS.items():
-        rendered = rendered.replace(f'href="{readme_name}"', f'href="{preview_name}"')
-    rendered = re.sub(r'href="#([^\"]+)"', lambda match: f'href="{preview}#{match.group(1)}"', rendered)
-    lang = "ko" if name == "README.md" else "en"
-    note = "한국어 README · 로컬 렌더링 미리보기" if lang == "ko" else "English README · Local rendering preview"
-    document = f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../"><title>{escape(note)}</title><style>{STYLE}</style></head><body><div class="preview-note">{escape(note)}</div><article class="markdown-body">{rendered}</article></body></html>'
-    (ROOT / preview).write_text(document, encoding="utf-8", newline="\r\n")
-    results.append({"source": name, "preview": preview, "local_links": local_count, "images": links.images, "bytes": source.stat().st_size})
+def main():
+    results = []
+    for name, preview in PREVIEWS.items():
+        source = ROOT / name
+        rendered = render_markdown(source.read_text(encoding="utf-8"))
+        links = Links()
+        links.feed(rendered)
+        local_count = 0
+        for target in links.targets:
+            parts = urlsplit(target)
+            if parts.scheme or parts.netloc:
+                continue
+            if parts.path:
+                path = (ROOT / unquote(parts.path)).resolve()
+                assert path.is_relative_to(ROOT), f"Link outside repository: {target}"
+                assert path.exists(), f"Missing repository link: {target}"
+                assert exact_case(Path(os.path.normpath(ROOT / unquote(parts.path)))), f"Link case differs from file: {target}"
+                local_count += 1
+            elif parts.fragment:
+                assert unquote(parts.fragment) in links.anchors, f"Missing anchor: {target}"
+        for readme_name, preview_name in PREVIEWS.items():
+            rendered = rendered.replace(f'href="{readme_name}"', f'href="{preview_name}"')
+        rendered = re.sub(r'href="#([^\"]+)"', lambda match: f'href="{preview}#{match.group(1)}"', rendered)
+        lang = "ko" if name == "README.md" else "en"
+        note = "한국어 README · 로컬 렌더링 미리보기" if lang == "ko" else "English README · Local rendering preview"
+        document = f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../"><title>{escape(note)}</title><style>{STYLE}</style></head><body><div class="preview-note">{escape(note)}</div><article class="markdown-body">{rendered}</article></body></html>'
+        (ROOT / preview).write_text(document, encoding="utf-8", newline="\r\n")
+        results.append({"source": name, "preview": preview, "local_links": local_count, "images": links.images, "bytes": source.stat().st_size})
 
-for path in (ROOT / "assets").rglob("*.svg"):
-    ET.parse(path)
-skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-body = skill.split("---", 2)[2].strip()
-body_words = len(body.split())
-assert body_words < 350, 'Keep the shared skill concise'
-assert len(list(SKILL_DIR.rglob("*.*"))) == 2
-claude_explicit = "disable-model-invocation: true" in skill.split("---", 2)[1]
-codex_explicit = "allow_implicit_invocation: false" in (SKILL_DIR / "agents/openai.yaml").read_text(encoding="utf-8")
-assert claude_explicit == codex_explicit, "Claude and Codex invocation policies differ"
-plugin = json.loads((ROOT / "plugins/kar-plain/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
-marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
-assert [(entry["name"], entry["source"]) for entry in marketplace["plugins"]] == [(plugin["name"], "./plugins/kar-plain")]
-for name in PREVIEWS:
-    assert str(body_words) in (ROOT / name).read_text(encoding="utf-8"), "README word count is stale"
-print(json.dumps({"readmes": results, "links": "PASS", "SVG": "PASS", "skill_body_words": body_words}, ensure_ascii=False))
+    for path in (ROOT / "assets").rglob("*.svg"):
+        ET.parse(path)
+    skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    body = skill.split("---", 2)[2].strip()
+    body_words = len(body.split())
+    assert body_words < 350, 'Keep the shared skill concise'
+    assert len(list(SKILL_DIR.rglob("*.*"))) == 2
+    claude_explicit = "disable-model-invocation: true" in skill.split("---", 2)[1]
+    codex_explicit = "allow_implicit_invocation: false" in (SKILL_DIR / "agents/openai.yaml").read_text(encoding="utf-8")
+    assert claude_explicit == codex_explicit, "Claude and Codex invocation policies differ"
+    plugin = json.loads((ROOT / "plugins/kar-plain/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+    assert [(entry["name"], entry["source"]) for entry in marketplace["plugins"]] == [(plugin["name"], "./plugins/kar-plain")]
+    for name in PREVIEWS:
+        assert str(body_words) in (ROOT / name).read_text(encoding="utf-8"), "README word count is stale"
+    print(json.dumps({"readmes": results, "links": "PASS", "SVG": "PASS", "skill_body_words": body_words}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

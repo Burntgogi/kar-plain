@@ -29,7 +29,7 @@
   <a href="docs/README.preview.html#사용법">사용법</a> · <a href="docs/README.preview.html#확인한-범위">확인한 범위</a>
 </p>
 <p>설치 후 Claude Code나 Codex에서 주제와 형식을 지정하세요. 아래는 Claude Code 플러그인 설치 기준입니다. 설치 방식에 따라 앞부분이 달라지므로 <a href="docs/README.preview.html#%ED%98%B8%EC%B6%9C-%EC%9D%B4%EB%A6%84">호출 이름</a>을 확인하세요.</p>
-<pre><code class="language-text">/kar-plain:kar-plain 도해: 이 스킬의 작동 과정을 설명해 줘.
+<pre><code>/kar-plain:kar-plain 도해: 이 스킬의 작동 과정을 설명해 줘.
 </code></pre>
 <h2 id="예시">예시</h2>
 <p>이 스킬을 적용해 스킬 자체를 설명하는 글, 도해, 웹, 영상을 만들었습니다. 아래는 한국어 예시입니다. <a href="README.en.md#examples">영어 예시</a>도 별도로 제공합니다.</p>
@@ -75,39 +75,39 @@
   <a href="outputs/diagram.svg"><img src="outputs/diagram.svg" alt="명시적 호출, 공통 지침, 네 형식 선택, 원문 대조와 모드별 확인을 거쳐 완료 결과 또는 부분 결과로 이어지는 흐름도" width="760"></a>
 </p>
 <h3 id="웹에서-직접-선택하기">웹에서 직접 선택하기</h3>
-<p><a href="outputs/index.html"><img src="assets/web-preview.jpg" alt="목적 버튼과 주제 입력에 따라 형식, 결과물과 호출문을 표시하는 웹 화면" /></a></p>
+<p><a href="outputs/index.html"><img src="assets/web-preview.jpg" alt="목적 버튼과 주제 입력에 따라 형식, 결과물과 호출문을 표시하는 웹 화면"></a></p>
 <p><code>index.html</code>을 내려받아 브라우저에서 여세요. 목적 버튼, 출력 언어와 주제 입력을 바꾸면 추천 형식과 호출문이 달라집니다. 이 페이지는 형식 선택을 체험하는 예시입니다. 실제 생성은 표시된 호출문을 Codex에 입력해 실행합니다. Claude Code에서는 앞부분을 <a href="docs/README.preview.html#%ED%98%B8%EC%B6%9C-%EC%9D%B4%EB%A6%84">호출 이름</a>에 맞게 바꾸세요. 도해와 영상도 HTML 안에 포함돼 있습니다.</p>
 <h3 id="영상으로-따라-보기">영상으로 따라 보기</h3>
-<p><a href="outputs/kar-plain.mp4"><img src="assets/video-preview.gif" alt="60초 영상 중 글, 도해, 웹, 영상으로 분기하는 장면의 움직이는 미리보기" /></a></p>
+<p><a href="outputs/kar-plain.mp4"><img src="assets/video-preview.gif" alt="60초 영상 중 글, 도해, 웹, 영상으로 분기하는 장면의 움직이는 미리보기"></a></p>
 <p>위 이미지는 전체 영상 중 18초 구간입니다. <a href="outputs/kar-plain.mp4">60초 MP4</a>를 내려받아 재생하세요. 영상은 1280×720·24fps이며, 한국어 자막이 화면에 표시됩니다. 음성 나레이션은 없습니다.</p>
 <h2 id="설치">설치</h2>
 <p>Claude Code와 Codex에서 모두 씁니다. Claude Code는 플러그인으로, Codex는 수동 설치로 쓰는 방법을 권장합니다.</p>
 <h3 id="claude-code">Claude Code</h3>
 <p>Claude Code 세션 안에서 실행하세요. 운영체제와 관계없이 같습니다.</p>
-<pre><code class="language-text">/plugin marketplace add Burntgogi/kar-plain
+<pre><code>/plugin marketplace add Burntgogi/kar-plain
 /plugin install kar-plain@kar-plain
 </code></pre>
 <p>새 버전은 <code>/plugin</code> 메뉴나 터미널의 <code>claude plugin update kar-plain@kar-plain</code>으로 받습니다. 적용하려면 Claude Code를 다시 시작하세요.</p>
 <h3 id="codex">Codex</h3>
 <p>Codex는 <code>$kar-plain</code>을 그대로 쓰는 <a href="docs/README.preview.html#%EC%88%98%EB%8F%99-%EC%84%A4%EC%B9%98">수동 설치</a>를 권장합니다. Codex는 Claude 형식 마켓플레이스도 읽도록 안내하지만, 아래 플러그인 설치는 아직 실제 Codex에서 시험하지 않았습니다.</p>
-<pre><code class="language-bash">codex plugin marketplace add Burntgogi/kar-plain --ref main
+<pre><code>codex plugin marketplace add Burntgogi/kar-plain --ref main
 codex plugin add kar-plain@kar-plain
 </code></pre>
 <h3 id="수동-설치">수동 설치</h3>
 <p><code>plugins/kar-plain/skills/kar-plain</code> 폴더를 개인 스킬 디렉터리에 복사합니다. 설치할 파일은 아래 두 개입니다. README, 배너와 예시 결과물은 설치 폴더 밖에 둡니다.</p>
-<pre><code class="language-text">kar-plain/
+<pre><code>kar-plain/
 ├── SKILL.md
 └── agents/openai.yaml
 </code></pre>
 <p>macOS·Linux:</p>
-<pre><code class="language-bash">git clone https://github.com/Burntgogi/kar-plain.git
+<pre><code>git clone https://github.com/Burntgogi/kar-plain.git
 mkdir -p ~/.claude/skills
 cp -R kar-plain/plugins/kar-plain/skills/kar-plain ~/.claude/skills/
 </code></pre>
 <p>Windows PowerShell:</p>
-<pre><code class="language-powershell">git clone https://github.com/Burntgogi/kar-plain.git
-New-Item -ItemType Directory -Force &quot;$env:USERPROFILE\.claude\skills&quot; | Out-Null
-Copy-Item -Recurse kar-plain\plugins\kar-plain\skills\kar-plain &quot;$env:USERPROFILE\.claude\skills\&quot;
+<pre><code>git clone https://github.com/Burntgogi/kar-plain.git
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item -Recurse kar-plain\plugins\kar-plain\skills\kar-plain "$env:USERPROFILE\.claude\skills\"
 </code></pre>
 <p>위 명령은 Claude Code용입니다. Codex에서는 <code>.claude\skills</code>와 <code>.claude/skills</code>를 <code>.agents\skills</code>와 <code>.agents/skills</code>로 바꾸세요. 사용 중인 클라이언트가 별도 개인 스킬 경로를 제공한다면 그 경로를 사용하세요. 새 스킬이 보이지 않으면 클라이언트를 다시 시작하세요.</p>
 <h3 id="호출-이름">호출 이름</h3>
@@ -166,7 +166,7 @@ Copy-Item -Recurse kar-plain\plugins\kar-plain\skills\kar-plain &quot;$env:USERP
 </tbody>
 </table>
 <p>모드를 생략하면 요청에 맞는 형식 하나를 고릅니다. 여러 형식이 필요하면 함께 요청하세요. 출력 언어는 지정한 언어, 에이전트에 전달된 언어 선호, 현재 요청의 언어 순으로 고릅니다. 인용한 원문이 영어라는 이유로 영어를 선택하지 않습니다. 한국어로 요청하면서 영어 출력을 지정할 수도 있습니다. 음성 나레이션은 따로 요청하세요.</p>
-<pre><code class="language-text">$kar-plain 도해: 이 과정을 영어로 설명해 줘.
+<pre><code>$kar-plain 도해: 이 과정을 영어로 설명해 줘.
 </code></pre>
 <h2 id="작동-원칙">작동 원칙</h2>
 <p>핵심 실행 본문은 영어 308단어입니다. 두 호스트 모두 스킬을 선택하면 <code>SKILL.md</code> 본문 전체를 읽고 요청한 형식을 적용합니다. 명시적 호출 정책은 호스트별 설정 두 곳에 함께 적습니다 — Codex는 <code>allow_implicit_invocation: false</code>, Claude Code는 <code>disable-model-invocation: true</code>입니다. <a href="https://learn.chatgpt.com/docs/build-skills">Codex 공식 안내</a> · <a href="https://code.claude.com/docs/en/skills">Claude Code 공식 안내</a></p>
